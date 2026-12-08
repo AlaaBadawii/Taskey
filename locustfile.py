@@ -1,4 +1,17 @@
+"""Run Locust with credentials from a disposable Taskey test account."""
+
+import os
+
 from locust import HttpUser, task, between
+
+TEST_EMAIL = os.environ.get("TASKEY_TEST_EMAIL")
+TEST_PASSWORD = os.environ.get("TASKEY_TEST_PASSWORD")
+if not TEST_EMAIL or not TEST_PASSWORD:
+    raise RuntimeError(
+        "Set both TASKEY_TEST_EMAIL and TASKEY_TEST_PASSWORD "
+        "to the credentials of a disposable Taskey test account."
+    )
+
 
 class TaskeyUser(HttpUser):
     wait_time = between(1, 3)
@@ -7,14 +20,13 @@ class TaskeyUser(HttpUser):
         response = self.client.post(
             "/login",
             data={
-                "email": "alaa.badawy404@gmail.com",
-                "password": "3360639"
+                "email": TEST_EMAIL,
+                "password": TEST_PASSWORD
             },
             allow_redirects=True
         )
 
         print("LOGIN STATUS:", response.status_code)
-        print("COOKIES:", self.client.cookies.get_dict())
 
     @task(3)
     def get_tasks(self):
